@@ -1,0 +1,6 @@
+{
+  "name": "Minh Tướng Quán",
+  "description": "Không gian nghiên cứu và trải nghiệm Hoa Ấn (Vân tay), Thủ Ấn (Chỉ tay), Diện Ấn (Khuôn mặt) cùng trợ lý AI Minh Luận theo phong cách Á Đông hiện đại.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
