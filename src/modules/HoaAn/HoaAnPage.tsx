@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Camera,
   Contrast,
   Eraser,
   Fingerprint,
@@ -20,6 +21,7 @@ import {
   validateUploadFile,
 } from '../../services/imageQualityService';
 import { analyzeHoaAn } from '../../services/minhLuanService';
+import { CameraCaptureModal } from '../../components/CameraCaptureModal';
 import { DisclaimerBanner } from '../../components/DisclaimerBanner';
 
 interface HoaAnPageProps {
@@ -103,16 +105,17 @@ export function HoaAnPage({
   );
   const [enhancedPreview, setEnhancedPreview] = useState<string | null>(null);
   const [useContrast, setUseContrast] = useState(false);
-  const [sourceType, setSourceType] = useState<'upload' | 'sample'>(
+  const [sourceType, setSourceType] = useState<'upload' | 'camera' | 'sample'>(
     result?.sourceType ?? 'upload'
   );
   const [qualityReport, setQualityReport] = useState<ImageQualityReport | null>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const activePreview = useContrast && enhancedPreview ? enhancedPreview : originalPreview;
 
-  const processNewImage = async (dataUrl: string, srcType: 'upload' | 'sample') => {
+  const processNewImage = async (dataUrl: string, srcType: 'upload' | 'camera' | 'sample') => {
     setErrorMsg(null);
     setOriginalPreview(dataUrl);
     setEnhancedPreview(null);
@@ -196,9 +199,9 @@ export function HoaAnPage({
       setQualityReport(currentQuality);
     }
 
-    if (!currentQuality.isAcceptable) {
+    if (currentQuality.width < 120 || currentQuality.height < 120) {
       setErrorMsg(
-        `Ảnh chưa đạt chuẩn để phân tích: ${currentQuality.issues.join(' ')} Vui lòng chụp lại rõ nét hơn hoặc thử tăng tương phản.`
+        'Độ phân giải ảnh quá nhỏ (dưới 120 × 120 px). Vui lòng chụp lại rõ nét hơn hoặc chọn ảnh khác.'
       );
       return;
     }
@@ -306,6 +309,14 @@ export function HoaAnPage({
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <button
                   type="button"
+                  onClick={() => setIsCameraOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#155B52] text-xs font-medium text-[#FFFFFF] hover:bg-[#114841] transition-colors cursor-pointer"
+                >
+                  <Camera className="w-4 h-4" />
+                  <span>Mở máy ảnh</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#30251F] text-xs font-medium text-[#F3EEE5] hover:bg-[#49372C] transition-colors cursor-pointer"
                 >
@@ -378,6 +389,15 @@ export function HoaAnPage({
 
                 <button
                   type="button"
+                  onClick={() => setIsCameraOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D9CBB8] bg-[#F3EEE5] text-xs font-medium text-[#30251F] hover:border-[#B58A4B] transition-colors cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Chụp lại</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D9CBB8] bg-[#F3EEE5] text-xs font-medium text-[#30251F] hover:border-[#B58A4B] transition-colors cursor-pointer"
                 >
@@ -444,6 +464,24 @@ export function HoaAnPage({
                 Minh Tướng Quán cam kết không suy đoán hoặc tạo kết quả giả khi hình ảnh không đạt
                 chuẩn quan sát.
               </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsCameraOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#155B52] text-xs font-medium text-[#FFFFFF] hover:bg-[#114841] cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Chụp lại ảnh vân tay</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D9CBB8] bg-[#FFFFFF] text-xs font-medium text-[#30251F] cursor-pointer"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>Chọn ảnh khác</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
@@ -694,6 +732,13 @@ export function HoaAnPage({
       </section>
 
       <DisclaimerBanner />
+
+      <CameraCaptureModal
+        isOpen={isCameraOpen}
+        mode="hoa-an"
+        onClose={() => setIsCameraOpen(false)}
+        onCapture={(dataUrl) => processNewImage(dataUrl, 'camera')}
+      />
     </div>
   );
 }

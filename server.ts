@@ -14,6 +14,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.use(express.json({ limit: '16mb' }));
 
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
 function createAiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -23,6 +25,15 @@ function createAiClient() {
     apiKey,
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
+}
+
+function parseJsonOutput(text: string | undefined): Record<string, unknown> {
+  const raw = (text ?? '').trim();
+  if (!raw) {
+    throw new Error('EMPTY_AI_RESPONSE');
+  }
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+  return JSON.parse(cleaned) as Record<string, unknown>;
 }
 
 function handleAiError(res: express.Response, err: unknown) {
@@ -44,7 +55,13 @@ function handleAiError(res: express.Response, err: unknown) {
   if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
     return res.status(429).json({
       error:
-        'Hệ thống đang tạm quá tải lượt gọi AI. Vui lòng đợi vài giây rồi thử lại.',
+        'Hệ thống đã chạm giới hạn lượt gọi AI tạm thời. Vui lòng đợi ít phút hoặc nâng cấp hạn mức khóa API trong Cài đặt > Bí mật.',
+    });
+  }
+  if (msg.includes('EMPTY_AI_RESPONSE') || msg.includes('JSON')) {
+    return res.status(502).json({
+      error:
+        'Dữ liệu phân tích trả về chưa đầy đủ định dạng. Vui lòng thử phân tích lại.',
     });
   }
   return res.status(500).json({
@@ -77,7 +94,7 @@ NGUYÊN TẮC TRUNG THỰC TUYỆT ĐỐI:
    - Tuyệt đối không suy đoán trí thông minh IQ, bệnh lý, sức khỏe hay khẳng định tương lai.`;
 
     const interaction = await ai.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: GEMINI_MODEL,
       store: false,
       system_instruction: systemInstruction,
       input: [
@@ -172,7 +189,7 @@ NGUYÊN TẮC TRUNG THỰC TUYỆT ĐỐI:
       },
     });
 
-    const parsed = JSON.parse(interaction.output_text || '{}');
+    const parsed = parseJsonOutput(interaction.output_text);
     return res.json(parsed);
   } catch (err) {
     return handleAiError(res, err);
@@ -228,7 +245,7 @@ NGUYÊN TẮC TRUNG THỰC:
     });
 
     const interaction = await ai.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: GEMINI_MODEL,
       store: false,
       system_instruction: systemInstruction,
       input: contentBlocks,
@@ -300,7 +317,7 @@ NGUYÊN TẮC TRUNG THỰC:
       },
     });
 
-    const parsed = JSON.parse(interaction.output_text || '{}');
+    const parsed = parseJsonOutput(interaction.output_text);
     return res.json(parsed);
   } catch (err) {
     return handleAiError(res, err);
@@ -331,10 +348,10 @@ NGUYÊN TẮC TRUNG THỰC:
      + Tính cách (liệt kê điểm tích cực & điểm cần lưu ý)
      + Hướng phát triển & nghề nghiệp tham khảo
      + Vận hạn & lời khuyên cải thiện thực tế
-   - 100% tiếng Việt trang nhã, mang tính tham khảo văn hóa & tự chiêm nghiệm, không đánh giá ngoại hình theo hướng phán xét, không chẩn đoán bệnh lý.`;
+   - BẮT BUỘC viết 100% tiếng Việt CÓ DẤU đầy đủ (tuyệt đối không viết tiếng Việt không dấu), trang nhã, mang tính tham khảo văn hóa & tự chiêm nghiệm, không đánh giá ngoại hình theo hướng phán xét, không chẩn đoán bệnh lý.`;
 
     const interaction = await ai.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: GEMINI_MODEL,
       store: false,
       system_instruction: systemInstruction,
       input: [
@@ -345,7 +362,7 @@ NGUYÊN TẮC TRUNG THỰC:
         },
         {
           type: 'text',
-          text: 'Hãy kiểm tra chất lượng ảnh chân dung chính diện và lập báo cáo phân tích Tam Đình, Ngũ Quan theo văn hóa Diện Ấn. Trả về đúng JSON yêu cầu bằng tiếng Việt.',
+          text: 'Hãy kiểm tra chất lượng ảnh chân dung chính diện và lập báo cáo phân tích Tam Đình, Ngũ Quan theo văn hóa Diện Ấn. Trả về đúng JSON yêu cầu bằng tiếng Việt có dấu đầy đủ.',
         },
       ],
       response_format: {
@@ -401,7 +418,7 @@ NGUYÊN TẮC TRUNG THỰC:
       },
     });
 
-    const parsed = JSON.parse(interaction.output_text || '{}');
+    const parsed = parseJsonOutput(interaction.output_text);
     return res.json(parsed);
   } catch (err) {
     return handleAiError(res, err);
@@ -443,7 +460,7 @@ ${contextSummary || 'Người dùng chưa có kết quả quét Hoa Ấn, Thủ 
       : message.trim();
 
     const interaction = await ai.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: GEMINI_MODEL,
       store: false,
       system_instruction: systemInstruction,
       input: prompt,

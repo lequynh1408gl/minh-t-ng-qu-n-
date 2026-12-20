@@ -150,31 +150,31 @@ export async function assessImageQuality(
 
   const issues: string[] = [];
 
-  if (origW < 240 || origH < 240) {
+  if (origW < 160 || origH < 160) {
     issues.push('Độ phân giải ảnh quá thấp (khuyến nghị tối thiểu 480 × 480 px).');
   }
-  if (mean < 42) {
-    issues.push('Ảnh quá tối, thiếu ánh sáng để quan sát rõ chi tiết.');
-  } else if (mean > 228) {
-    issues.push('Ảnh bị chói sáng hoặc lóa, làm mất nét cấu trúc.');
+  if (mean < 28) {
+    issues.push('Ảnh hơi tối, thiếu ánh sáng để quan sát rõ chi tiết.');
+  } else if (mean > 240) {
+    issues.push('Ảnh hơi chói sáng hoặc lóa, có thể làm giảm độ nét.');
   }
-  if (contrast < 16) {
-    issues.push('Độ tương phản quá thấp, các đường nét hòa lẫn vào nền.');
+  if (contrast < 10) {
+    issues.push('Độ tương phản thấp, các đường nét hơi hòa lẫn vào nền.');
   }
 
-  const minSharpness = mode === 'hoa-an' ? 35 : 22;
+  const minSharpness = mode === 'hoa-an' ? 14 : 8;
   if (sharpness < minSharpness) {
     issues.push(
       mode === 'hoa-an'
-        ? 'Ảnh vân tay bị mờ hoặc mất nét vùng tâm vân. Hãy giữ chắc tay và lấy nét gần hơn.'
-        : 'Ảnh bị mờ do rung tay hoặc thiếu nét. Vui lòng chụp lại rõ hơn.'
+        ? 'Đường vân trong ảnh hơi mềm hoặc mờ nhẹ. Bạn có thể bấm tăng tương phản, chụp lại gần hơn, hoặc vẫn thử phân tích.'
+        : 'Ảnh hơi mềm nét. Bạn có thể chụp lại nơi đủ sáng hoặc vẫn tiếp tục để hệ thống kiểm tra chi tiết.'
     );
   }
 
   const isAcceptable = issues.length === 0;
   const summary = isAcceptable
     ? `Đạt chuẩn quan sát (${origW}×${origH} px · Độ nét ${Math.round(sharpness)} · Độ sáng ${Math.round(mean)}).`
-    : issues[0];
+    : `${issues[0]} (${origW}×${origH} px · Độ nét ${Math.round(sharpness)} · Độ sáng ${Math.round(mean)})`;
 
   return {
     isValidFile: true,

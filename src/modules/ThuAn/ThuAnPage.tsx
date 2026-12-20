@@ -181,9 +181,9 @@ export function ThuAnPage({ result, onResultChange, onAskMinhLuan }: ThuAnPagePr
       }
       const q = qualityReport || (await assessImageQuality(preview, 'thu-an'));
       setQualityReport(q);
-      if (!q.isAcceptable) {
+      if (q.width < 120 || q.height < 120) {
         setErrorMsg(
-          `Ảnh bàn tay chưa đủ rõ để phân tích: ${q.issues.join(' ')} Vui lòng chụp lại ở nơi đủ sáng hơn.`
+          'Độ phân giải ảnh quá nhỏ (dưới 120 × 120 px). Vui lòng chụp lại ở nơi đủ sáng hơn.'
         );
         return;
       }
@@ -497,6 +497,7 @@ export function ThuAnPage({ result, onResultChange, onAskMinhLuan }: ThuAnPagePr
                       onClick={() => {
                         setPreview(null);
                         setQualityReport(null);
+                        setErrorMsg(null);
                         onResultChange(null);
                       }}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D9CBB8] bg-[#FFFFFF] text-xs font-medium text-[#49372C] cursor-pointer"
@@ -642,6 +643,24 @@ export function ThuAnPage({ result, onResultChange, onAskMinhLuan }: ThuAnPagePr
                 {result.rejectionReason ||
                   'Các đường chỉ chính trên bàn tay chưa đủ rõ nét. Hãy mở phẳng tay dưới ánh sáng đều và chụp lại.'}
               </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsCameraOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#155B52] text-xs font-medium text-[#FFFFFF] hover:bg-[#114841] cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Chụp lại bàn tay</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D9CBB8] bg-[#FFFFFF] text-xs font-medium text-[#30251F] cursor-pointer"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>Chọn ảnh khác</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6">

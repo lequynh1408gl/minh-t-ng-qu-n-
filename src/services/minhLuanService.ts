@@ -29,7 +29,7 @@ export async function analyzeHoaAn(params: {
   imageBase64: string;
   mimeType: string;
   qualitySummary: string;
-  sourceType: 'upload' | 'sample';
+  sourceType: 'upload' | 'camera' | 'sample';
   imagePreview: string;
 }): Promise<HoaAnResult> {
   const raw = await postJson<Omit<HoaAnResult, 'id' | 'module' | 'createdAt' | 'sourceType' | 'imagePreview' | 'culturalInterpretation'> & {

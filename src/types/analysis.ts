@@ -29,7 +29,7 @@ export interface HoaAnResult {
   id: string;
   module: 'hoa-an';
   createdAt: string;
-  sourceType: 'upload' | 'sample';
+  sourceType: 'upload' | 'camera' | 'sample';
   imagePreview?: string;
   isAcceptable: boolean;
   rejectionReason?: string;

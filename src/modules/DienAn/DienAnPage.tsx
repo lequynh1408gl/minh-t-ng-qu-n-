@@ -98,9 +98,9 @@ export function DienAnPage({
     const q = qualityReport || (await assessImageQuality(preview, 'dien-an'));
     setQualityReport(q);
 
-    if (!q.isAcceptable) {
+    if (q.width < 120 || q.height < 120) {
       setErrorMsg(
-        `Ảnh khuôn mặt chưa đạt chuẩn: ${q.issues.join(' ')} Vui lòng chụp chính diện, đủ sáng và rõ nét.`
+        'Độ phân giải ảnh quá nhỏ (dưới 120 × 120 px). Vui lòng chụp lại chính diện, đủ sáng và rõ nét.'
       );
       return;
     }
@@ -239,6 +239,7 @@ export function DienAnPage({
                     onClick={() => {
                       setPreview(null);
                       setQualityReport(null);
+                      setErrorMsg(null);
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D9CBB8] bg-[#FFFFFF] text-xs font-medium text-[#49372C] cursor-pointer"
                   >
@@ -341,6 +342,24 @@ export function DienAnPage({
                 {result.rejectionReason ||
                   'Ảnh chưa rõ nét, bị nghiêng hoặc thiếu ánh sáng ở vùng Tam Đình – Ngũ Quan. Vui lòng chụp lại chính diện.'}
               </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsCameraOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#155B52] text-xs font-medium text-[#FFFFFF] hover:bg-[#114841] cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Chụp lại khuôn mặt</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D9CBB8] bg-[#FFFFFF] text-xs font-medium text-[#30251F] cursor-pointer"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>Chọn ảnh khác</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
